@@ -1,0 +1,45 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: laravel_app_prod
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ./application:/var/www/html
+    networks:
+      - laravel_network
+    environment:
+      - APP_ENV=production
+      - APP_DEBUG=false
+    # Remove depends_on since we're using external DB
+    # healthcheck:
+    #   test: ["CMD", "php", "artisan", "route:list"]
+    #   interval: 30s
+    #   timeout: 10s
+    #   retries: 3
+    #   start_period: 40s
+
+  nginx:
+    image: nginx:alpine
+    container_name: laravel_nginx_prod
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./application:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+      - /var/log/nginx:/var/log/nginx
+      # Add SSL certificates volume (uncomment when you have SSL certs)
+      # - ./ssl:/etc/nginx/ssl
+    networks:
+      - laravel_network
+    depends_on:
+      app:
+        condition: service_healthy
+
+networks:
+  laravel_network:
+    driver: bridge
