@@ -1,11 +1,10 @@
 services:
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ricardo0905/mockwise:latest
     container_name: laravel_app_prod
     restart: unless-stopped
     working_dir: /var/www/html
+    user: "1000:1000"
     volumes:
       - ./application:/var/www/html
     networks:
@@ -32,13 +31,11 @@ services:
       - ./application:/var/www/html
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
       - /var/log/nginx:/var/log/nginx
-      # Add SSL certificates volume (uncomment when you have SSL certs)
-      # - ./ssl:/etc/nginx/ssl
+      - ./docker/certificates:/etc/nginx/ssl:ro
     networks:
       - laravel_network
     depends_on:
-      app:
-        condition: service_healthy
+      - app
 
 networks:
   laravel_network:

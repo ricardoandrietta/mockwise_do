@@ -29,3 +29,6 @@ laradumps.yaml
 
 # Custom Files
 .cursor
+
+# SSL Certificates (sensitive - never commit)
+/docker/certificates/
